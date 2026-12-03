@@ -110,7 +110,7 @@ abstract class BaseWidget<T extends BaseController> extends GetWidget<T> {
 
   // 3. TextFormFields
   Widget baseTextField({
-    TextEditingController? controller,
+    AppTextFieldController? controller,
     String? hint,
     String? label,
     FormFieldValidator<String>? validator,

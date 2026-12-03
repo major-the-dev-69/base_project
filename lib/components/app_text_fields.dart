@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get_rx/get_rx.dart';
 
 /// Centralized themed [TextFormField] with minimal required arguments.
 class AppTextFields extends StatelessWidget {
@@ -18,7 +19,7 @@ class AppTextFields extends StatelessWidget {
     this.onTap,
   });
 
-  final TextEditingController? controller;
+  final AppTextFieldController? controller;
   final String? hint;
   final String? label;
   final FormFieldValidator<String>? validator;
@@ -39,7 +40,7 @@ class AppTextFields extends StatelessWidget {
     }
 
     return TextFormField(
-      controller: controller,
+      controller: controller?.ctrl,
       validator: validator,
       keyboardType: keyboardType,
       obscureText: obscureText,
@@ -49,6 +50,7 @@ class AppTextFields extends StatelessWidget {
       onTap: onTap,
       decoration: InputDecoration(
         hintText: hint,
+        errorText: controller?.error.value,
         labelText: label,
         prefixIcon: prefixIcon,
         suffixIcon: suffixIcon,
@@ -92,5 +94,52 @@ class AppDropdownField<T> extends StatelessWidget {
         prefixIcon: prefixIcon,
       ),
     );
+  }
+}
+
+class AppTextFieldController {
+  final ctrl = TextEditingController();
+  final focusNode = FocusNode();
+  final error = Rxn<String>();
+
+  // Text
+  String get text => ctrl.text;
+  set text(String value) => ctrl.text = value;
+
+  bool get isEmpty => ctrl.text.trim().isEmpty;
+  bool get isNotEmpty => ctrl.text.trim().isNotEmpty;
+
+  // Selection
+  void setSelection(int offset) {
+    ctrl.selection = TextSelection.collapsed(
+      offset: offset.clamp(0, ctrl.text.length),
+    );
+  }
+
+  // Focus
+  void requestFocus() => focusNode.requestFocus();
+  void unfocus() => focusNode.unfocus();
+
+  // Error
+  void setError(String? message) => error.value = message;
+  void clearError() => error.value = null;
+  bool get hasError => error.value != null;
+
+  // Text operations
+  void clear() {
+    ctrl.clear();
+    clearError();
+  }
+
+  void setText(String value) {
+    ctrl.text = value;
+    clearError();
+  }
+
+  // Lifecycle
+  void dispose() {
+    ctrl.dispose();
+    focusNode.dispose();
+    error.close();
   }
 }

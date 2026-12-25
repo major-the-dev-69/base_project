@@ -7,6 +7,8 @@ import 'package:go_service/components/app_state_widgets.dart';
 import 'package:go_service/components/app_text_fields.dart';
 import 'package:go_service/components/empty_state_widget.dart';
 
+import '../components/app_scaffold.dart';
+
 abstract class BaseWidget<T extends BaseController> extends GetWidget<T> {
   const new({super.key});
 
@@ -19,6 +21,34 @@ abstract class BaseWidget<T extends BaseController> extends GetWidget<T> {
     return IconButton(
       onPressed: onTap,
       icon: baseIcon(source, size: size, color: color) ?? const Icon(Icons.add),
+    );
+  }
+
+  ThemeData get theme => Get.theme;
+  TextTheme get textTheme => Get.theme.textTheme;
+  ColorScheme get cs => Get.theme.colorScheme;
+
+  String? get title => null;
+  bool get showAppBar => true;
+  bool get useSafeArea => true;
+  List<Widget>? get actions => null;
+  Widget? get leading => null;
+  Widget? get bottomNavigationBar => null;
+  Widget? get floatingActionButton => null;
+
+  Widget buildBody(BuildContext context);
+
+  @override
+  Widget build(BuildContext context) {
+    return AppScaffold(
+      title: title,
+      isOnDashboard: !showAppBar,
+      useSafeArea: useSafeArea,
+      actions: actions,
+      leading: leading,
+      bottomNavigationBar: bottomNavigationBar,
+      floatingActionButton: floatingActionButton,
+      body: buildBody(context),
     );
   }
 

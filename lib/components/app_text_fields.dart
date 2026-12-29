@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:get/get_rx/get_rx.dart';
+import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 
 /// Centralized themed [TextFormField] with minimal required arguments.
 class AppTextFields extends StatelessWidget {
@@ -17,6 +18,10 @@ class AppTextFields extends StatelessWidget {
     this.suffixIcon,
     this.onChanged,
     this.onTap,
+    this.inputFormatters,
+    this.maxLength,
+    this.textInputAction,
+    this.onSubmitted,
   });
 
   final AppTextFieldController? controller;
@@ -31,29 +36,79 @@ class AppTextFields extends StatelessWidget {
   final Widget? suffixIcon;
   final ValueChanged<String>? onChanged;
   final VoidCallback? onTap;
+  final List<TextInputFormatter>? inputFormatters;
+  final int? maxLength;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onSubmitted;
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     int effectiveMaxLines = maxLines;
     if (obscureText) {
       effectiveMaxLines = 1;
     }
 
-    return TextFormField(
-      controller: controller?.ctrl,
-      validator: validator,
-      keyboardType: keyboardType,
-      obscureText: obscureText,
-      readOnly: readOnly,
-      maxLines: effectiveMaxLines,
-      onChanged: onChanged,
-      onTap: onTap,
-      decoration: InputDecoration(
+    InputDecoration buildDecoration(String? errorText) {
+      Color? fillColor;
+      InputBorder? enabledBorder;
+      InputBorder? focusedBorder;
+      if (readOnly) {
+        fillColor = scheme.surfaceContainerLow;
+        enabledBorder = OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: scheme.outlineVariant),
+        );
+        focusedBorder = enabledBorder;
+      }
+
+      return InputDecoration(
         hintText: hint,
-        errorText: controller?.error.value,
+        errorText: errorText,
         labelText: label,
         prefixIcon: prefixIcon,
         suffixIcon: suffixIcon,
+        counterText: maxLength != null ? '' : null,
+        filled: readOnly ? true : null,
+        fillColor: fillColor,
+        enabledBorder: enabledBorder,
+        focusedBorder: focusedBorder,
+      );
+    }
+
+    if (controller == null) {
+      return TextFormField(
+        validator: validator,
+        keyboardType: keyboardType,
+        obscureText: obscureText,
+        readOnly: readOnly,
+        maxLines: effectiveMaxLines,
+        onChanged: onChanged,
+        onTap: onTap,
+        inputFormatters: inputFormatters,
+        maxLength: maxLength,
+        textInputAction: textInputAction,
+        onFieldSubmitted: onSubmitted,
+        decoration: buildDecoration(null),
+      );
+    }
+
+    return Obx(
+      () => TextFormField(
+        controller: controller!.ctrl,
+        focusNode: controller!.focusNode,
+        validator: validator,
+        keyboardType: keyboardType,
+        obscureText: obscureText,
+        readOnly: readOnly,
+        maxLines: effectiveMaxLines,
+        onChanged: onChanged,
+        onTap: onTap,
+        inputFormatters: inputFormatters,
+        maxLength: maxLength,
+        textInputAction: textInputAction,
+        onFieldSubmitted: onSubmitted,
+        decoration: buildDecoration(controller!.error.value),
       ),
     );
   }

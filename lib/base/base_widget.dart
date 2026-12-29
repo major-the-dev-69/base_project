@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:go_service/base/base_controller.dart';
-import 'package:go_service/components/app_buttons.dart';
-import 'package:go_service/components/app_state_widgets.dart';
-import 'package:go_service/components/app_text_fields.dart';
-import 'package:go_service/components/empty_state_widget.dart';
 
+import '../components/app_buttons.dart';
 import '../components/app_scaffold.dart';
+import '../components/app_state_widgets.dart';
+import '../components/app_text_fields.dart';
+import '../components/empty_state_widget.dart';
+import '../core/utils/app_assets.dart';
+import '../core/utils/app_dimens.dart';
+import 'base_controller.dart';
 
 abstract class BaseWidget<T extends BaseController> extends GetWidget<T> {
-  const new({super.key});
+  const BaseWidget({super.key});
 
   Widget baseIconButton(
     dynamic source, {
@@ -20,7 +23,7 @@ abstract class BaseWidget<T extends BaseController> extends GetWidget<T> {
   }) {
     return IconButton(
       onPressed: onTap,
-      icon: baseIcon(source, size: size, color: color) ?? const Icon(Icons.add),
+      icon: baseIcon(source, size: size, color: color),
     );
   }
 
@@ -36,10 +39,7 @@ abstract class BaseWidget<T extends BaseController> extends GetWidget<T> {
   Widget? get bottomNavigationBar => null;
   Widget? get floatingActionButton => null;
 
-  Widget buildBody(BuildContext context);
-
-  @override
-  Widget build(BuildContext context) {
+  Widget scaffold(BuildContext context, {required Widget child}) {
     return AppScaffold(
       title: title,
       isOnDashboard: !showAppBar,
@@ -48,11 +48,11 @@ abstract class BaseWidget<T extends BaseController> extends GetWidget<T> {
       leading: leading,
       bottomNavigationBar: bottomNavigationBar,
       floatingActionButton: floatingActionButton,
-      body: buildBody(context),
+      body: child,
     );
   }
 
-  Widget? baseIcon(dynamic source, {Color? color, double size = 30}) {
+  Widget baseIcon(dynamic source, {Color? color, double size = 30}) {
     ColorFilter? filter() {
       if (color == null) {
         return null;
@@ -60,7 +60,7 @@ abstract class BaseWidget<T extends BaseController> extends GetWidget<T> {
       return ColorFilter.mode(color, BlendMode.srcIn);
     }
 
-    if (source == null) return null;
+    if (source == null) return const SizedBox.shrink();
     if (source is Widget) return source;
     if (source is IconData) {
       return Icon(source, size: size, color: color);
@@ -97,10 +97,29 @@ abstract class BaseWidget<T extends BaseController> extends GetWidget<T> {
           width: size,
           fit: BoxFit.contain,
           color: color,
+          loadingBuilder: (context, child, progress) {
+            if (progress == null) {
+              return child;
+            }
+            return SizedBox(
+              height: size,
+              width: size,
+              child: const Center(
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            );
+          },
+          errorBuilder: (context, error, stackTrace) {
+            return Icon(
+              AppAssets.imagePlaceholder,
+              size: size,
+              color: color ?? Theme.of(context).colorScheme.onSurfaceVariant,
+            );
+          },
         );
       }
     }
-    return null;
+    return const SizedBox.shrink();
   }
 
   // 1. BottomSheetDecoration
@@ -152,6 +171,10 @@ abstract class BaseWidget<T extends BaseController> extends GetWidget<T> {
     Widget? suffixIcon,
     ValueChanged<String>? onChanged,
     VoidCallback? onTap,
+    List<TextInputFormatter>? inputFormatters,
+    int? maxLength,
+    TextInputAction? textInputAction,
+    ValueChanged<String>? onSubmitted,
   }) {
     return AppTextFields(
       controller: controller,
@@ -166,6 +189,10 @@ abstract class BaseWidget<T extends BaseController> extends GetWidget<T> {
       suffixIcon: suffixIcon,
       onChanged: onChanged,
       onTap: onTap,
+      inputFormatters: inputFormatters,
+      maxLength: maxLength,
+      textInputAction: textInputAction,
+      onSubmitted: onSubmitted,
     );
   }
 
@@ -231,7 +258,7 @@ abstract class BaseWidget<T extends BaseController> extends GetWidget<T> {
   Widget baseEmptyState({
     required String title,
     String? subtitle,
-    IconData icon = Icons.inbox_outlined,
+    IconData icon = AppAssets.emptyInbox,
     String? actionTitle,
     VoidCallback? onAction,
   }) {
@@ -242,5 +269,111 @@ abstract class BaseWidget<T extends BaseController> extends GetWidget<T> {
       actionTitle: actionTitle,
       onAction: onAction,
     );
+  }
+
+  // 8b. Reusable Section Card
+  Widget baseSectionCard(
+    BuildContext context, {
+    required Widget child,
+    EdgeInsetsGeometry? padding,
+    bool isHighlighted = false,
+  }) {
+    return Container(
+      padding: padding ?? EdgeInsets.all(AppDimens.paddingMedium),
+      decoration: BoxDecoration(
+        color: baseCardBackground(isHighlighted, context: context),
+        borderRadius: BorderRadius.circular(AppDimens.cardRadius),
+        border: Border.all(
+          color: baseCardBorderColor(isHighlighted, context: context),
+        ),
+      ),
+      child: child,
+    );
+  }
+
+  // 9. Reusable Style Helpers
+  ColorScheme _resolveScheme(BuildContext? context) {
+    if (context != null) {
+      return Theme.of(context).colorScheme;
+    }
+    return cs;
+  }
+
+  Color baseChipBorderColor(bool isSelected, {BuildContext? context}) {
+    final scheme = _resolveScheme(context);
+    if (isSelected) {
+      return scheme.primary;
+    }
+    return scheme.outline;
+  }
+
+  Color baseAccentColor({bool isError = false, BuildContext? context}) {
+    final scheme = _resolveScheme(context);
+    if (isError) {
+      return scheme.error;
+    }
+    return scheme.primary;
+  }
+
+  Color baseCardBackground(bool isHighlighted, {BuildContext? context}) {
+    final scheme = _resolveScheme(context);
+    if (isHighlighted) {
+      return scheme.primaryContainer.withValues(alpha: 0.35);
+    }
+    return scheme.surface;
+  }
+
+  Color baseCardBorderColor(bool isHighlighted, {BuildContext? context}) {
+    final scheme = _resolveScheme(context);
+    if (isHighlighted) {
+      return scheme.primary.withValues(alpha: 0.4);
+    }
+    return scheme.outlineVariant;
+  }
+
+  FontWeight baseTitleFontWeight(bool isHighlighted) {
+    if (isHighlighted) {
+      return FontWeight.w700;
+    }
+    return FontWeight.w600;
+  }
+
+  // 10. Reusable List / Empty State Builder
+  Widget baseListOrEmpty<E>({
+    required List<E> items,
+    required Widget Function(BuildContext context, int index, E item)
+    itemBuilder,
+    required String emptyTitle,
+    String? emptySubtitle,
+    IconData emptyIcon = AppAssets.emptyInbox,
+    String? emptyActionTitle,
+    VoidCallback? onEmptyAction,
+    Future<void> Function()? onRefresh,
+    EdgeInsetsGeometry padding = const EdgeInsets.all(16),
+    double spacing = 8,
+  }) {
+    if (items.isEmpty) {
+      return baseEmptyState(
+        title: emptyTitle,
+        subtitle: emptySubtitle,
+        icon: emptyIcon,
+        actionTitle: emptyActionTitle,
+        onAction: onEmptyAction,
+      );
+    }
+
+    final listView = ListView.separated(
+      padding: padding,
+      itemCount: items.length,
+      separatorBuilder: (_, __) => SizedBox(height: spacing),
+      itemBuilder: (context, index) {
+        return itemBuilder(context, index, items[index]);
+      },
+    );
+
+    if (onRefresh != null) {
+      return RefreshIndicator(onRefresh: onRefresh, child: listView);
+    }
+    return listView;
   }
 }

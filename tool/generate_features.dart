@@ -82,8 +82,8 @@ void _generateFeature(String feature, {required bool force}) {
 
 String _bindingTemplate(String feature, String pascal) {
   return '''import 'package:get/get.dart';
-import 'package:go_service/features/$feature/data/repo/${feature}_repo.dart';
-import 'package:go_service/features/$feature/presentation/controller/${feature}_controller.dart';
+import 'package:base_proj/features/$feature/data/repo/${feature}_repo.dart';
+import 'package:base_proj/features/$feature/presentation/controller/${feature}_controller.dart';
 
 class ${pascal}Binding extends Bindings {
   @override
@@ -98,7 +98,7 @@ class ${pascal}Binding extends Bindings {
 }
 
 String _modelTemplate(String pascal) {
-  return '''import 'package:go_service/base/base_data_model.dart';
+  return '''import 'package:base_proj/base/base_data_model.dart';
 
 class ${pascal}Model extends BaseDataModel {
   ${pascal}Model();
@@ -115,7 +115,7 @@ class ${pascal}Model extends BaseDataModel {
 }
 
 String _repoTemplate(String pascal) {
-  return '''import 'package:go_service/base/base_repository.dart';
+  return '''import 'package:base_proj/base/base_repository.dart';
 
 abstract class ${pascal}Repo extends BaseRepository {}
 
@@ -124,8 +124,8 @@ class ${pascal}RepoImpl implements ${pascal}Repo {}
 }
 
 String _controllerTemplate(String feature, String pascal) {
-  return '''import 'package:go_service/base/base_controller.dart';
-import 'package:go_service/features/$feature/data/repo/${feature}_repo.dart';
+  return '''import 'package:base_proj/base/base_controller.dart';
+import 'package:base_proj/features/$feature/data/repo/${feature}_repo.dart';
 
 class ${pascal}Controller extends BaseController {
   ${pascal}Controller({required this.repo});
@@ -137,8 +137,8 @@ class ${pascal}Controller extends BaseController {
 
 String _pageTemplate(String feature, String pascal) {
   return '''import 'package:flutter/material.dart';
-import 'package:go_service/base/base_widget.dart';
-import 'package:go_service/features/$feature/presentation/controller/${feature}_controller.dart';
+import 'package:base_proj/base/base_widget.dart';
+import 'package:base_proj/features/$feature/presentation/controller/${feature}_controller.dart';
 
 class ${pascal}Page extends BaseWidget<${pascal}Controller> {
   const ${pascal}Page({super.key});

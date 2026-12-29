@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:go_service/components/app_buttons.dart';
+import 'package:base_proj/components/app_buttons.dart';
 
 /// Centralized themed empty state placeholder with optional action button.
 class EmptyStateWidget extends StatelessWidget {

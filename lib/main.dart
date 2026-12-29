@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:go_service/core/style/theme/app_theme.dart';
+import 'package:base_proj/core/style/theme/app_theme.dart';
 
 import 'app/app_routes.dart';
 import 'app/init_app.dart';

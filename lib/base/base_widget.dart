@@ -161,7 +161,7 @@ abstract class BaseWidget<T extends BaseController> extends GetWidget<T> {
   Widget baseTextField({
     AppTextFieldController? controller,
     String? hint,
-    String? label,
+    String label = "",
     FormFieldValidator<String>? validator,
     TextInputType? keyboardType,
     bool obscureText = false,
@@ -202,7 +202,7 @@ abstract class BaseWidget<T extends BaseController> extends GetWidget<T> {
     required ValueChanged<V?>? onChanged,
     V? value,
     String? hint,
-    String? label,
+    String label = "",
     FormFieldValidator<V>? validator,
     Widget? prefixIcon,
   }) {

@@ -1,8 +1,10 @@
+import 'package:base_proj/core/network/api_services.dart';
+import 'package:base_proj/core/style/theme/app_theme.dart';
+import 'package:base_proj/services/connectivity_service.dart';
+import 'package:base_proj/services/permission_service.dart';
+import 'package:base_proj/services/session_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:go_service/core/network/api_services.dart';
-import 'package:go_service/core/style/theme/app_theme.dart';
-import 'package:go_service/services/session_service.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 class BaseController extends GetxController {
@@ -18,8 +20,29 @@ class BaseController extends GetxController {
 
   final api = Get.find<ApiServices>();
   final session = Get.find<SessionService>();
+  final connectivity = Get.find<ConnectivityService>();
+  final permissions = Get.find<PermissionService>();
 
   final appName = "".obs;
+
+  // --------------------------------------------------
+  // CONNECTIVITY
+  // --------------------------------------------------
+
+  /// Mirrors [ConnectivityService.connectivityError]. Holds an error message
+  /// while the connection is slow or unavailable, and resets to `null` once
+  /// internet connectivity is restored.
+  late final Rxn<String> connectivityError = connectivity.connectivityError;
+
+  /// Current native connectivity status (`online`, `slow`, or `offline`).
+  late final Rx<ConnectivityStatus> connectivityStatus = connectivity.status;
+
+  /// Releases the current [connectivityError] manually if needed.
+  void clearConnectivityError() => connectivityError.value = null;
+
+  /// Triggers an immediate native connectivity check.
+  Future<ConnectivityStatus> checkConnectivity() =>
+      connectivity.checkConnectivity();
 
   // --------------------------------------------------
   // THEME

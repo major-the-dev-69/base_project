@@ -8,7 +8,7 @@ class AppTextFields extends StatelessWidget {
     super.key,
     this.controller,
     this.hint,
-    this.label,
+    this.label = "",
     this.validator,
     this.keyboardType,
     this.obscureText = false,
@@ -26,7 +26,7 @@ class AppTextFields extends StatelessWidget {
 
   final AppTextFieldController? controller;
   final String? hint;
-  final String? label;
+  final String label;
   final FormFieldValidator<String>? validator;
   final TextInputType? keyboardType;
   final bool obscureText;
@@ -65,7 +65,6 @@ class AppTextFields extends StatelessWidget {
       return InputDecoration(
         hintText: hint,
         errorText: errorText,
-        labelText: label,
         prefixIcon: prefixIcon,
         suffixIcon: suffixIcon,
         counterText: maxLength != null ? '' : null,
@@ -93,23 +92,32 @@ class AppTextFields extends StatelessWidget {
       );
     }
 
-    return Obx(
-      () => TextFormField(
-        controller: controller!.ctrl,
-        focusNode: controller!.focusNode,
-        validator: validator,
-        keyboardType: keyboardType,
-        obscureText: obscureText,
-        readOnly: readOnly,
-        maxLines: effectiveMaxLines,
-        onChanged: onChanged,
-        onTap: onTap,
-        inputFormatters: inputFormatters,
-        maxLength: maxLength,
-        textInputAction: textInputAction,
-        onFieldSubmitted: onSubmitted,
-        decoration: buildDecoration(controller!.error.value),
-      ),
+    return Column(
+      children: [
+        if (label.isNotEmpty)
+          Text(
+            label.toUpperCase(),
+            style: context.textTheme.labelLarge?.copyWith(letterSpacing: 2),
+          ),
+        Obx(
+          () => TextFormField(
+            controller: controller!.ctrl,
+            focusNode: controller!.focusNode,
+            validator: validator,
+            keyboardType: keyboardType,
+            obscureText: obscureText,
+            readOnly: readOnly,
+            maxLines: effectiveMaxLines,
+            onChanged: onChanged,
+            onTap: onTap,
+            inputFormatters: inputFormatters,
+            maxLength: maxLength,
+            textInputAction: textInputAction,
+            onFieldSubmitted: onSubmitted,
+            decoration: buildDecoration(controller!.error.value),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -122,7 +130,7 @@ class AppDropdownField<T> extends StatelessWidget {
     required this.onChanged,
     this.value,
     this.hint,
-    this.label,
+    this.label = "",
     this.validator,
     this.prefixIcon,
   });
@@ -131,23 +139,32 @@ class AppDropdownField<T> extends StatelessWidget {
   final ValueChanged<T?>? onChanged;
   final T? value;
   final String? hint;
-  final String? label;
+  final String label;
   final FormFieldValidator<T>? validator;
   final Widget? prefixIcon;
 
   @override
   Widget build(BuildContext context) {
-    return DropdownButtonFormField<T>(
-      initialValue: value,
-      items: items,
-      onChanged: onChanged,
-      validator: validator,
-      isExpanded: true,
-      decoration: InputDecoration(
-        hintText: hint,
-        labelText: label,
-        prefixIcon: prefixIcon,
-      ),
+    return Column(
+      children: [
+        if (label.isNotEmpty)
+          Text(
+            label.toUpperCase(),
+            style: context.textTheme.labelLarge?.copyWith(letterSpacing: 2),
+          ),
+        DropdownButtonFormField<T>(
+          initialValue: value,
+          items: items,
+          onChanged: onChanged,
+          validator: validator,
+          isExpanded: true,
+          decoration: InputDecoration(
+            hintText: hint,
+            labelText: label,
+            prefixIcon: prefixIcon,
+          ),
+        ),
+      ],
     );
   }
 }
